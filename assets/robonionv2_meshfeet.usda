@@ -1,0 +1,83 @@
+#usda 1.0
+(
+    "Robinion with the URDF foot mesh as the foot collider. Overrides robonionv2.usd: enables the foot_visual_1 convex-hull colliders and disables the flat foot_sole_collision boxes."
+    defaultPrim = "robinion"
+    subLayers = [
+        @./robonionv2.usd@
+    ]
+)
+
+over "robinion"
+{
+    over "Geometry"
+    {
+        over "base_link"
+        {
+            over "lower_body_link"
+            {
+                over "right_hip_yaw_link"
+                {
+                    over "right_hip_roll_pitch_link"
+                    {
+                        over "right_front_thigh_pitch_link"
+                        {
+                            over "right_knee_pitch_link"
+                            {
+                                over "right_front_shin_pitch_link"
+                                {
+                                    over "right_ankle_roll_pitch_link"
+                                    {
+                                        over "right_foot_roll_link"
+                                        {
+                                            over "right_foot_visual_1"
+                                            {
+                                                bool physics:collisionEnabled = 1
+                                            }
+
+                                            over "foot_sole_collision"
+                                            {
+                                                bool physics:collisionEnabled = 0
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+
+                over "left_hip_yaw_link"
+                {
+                    over "left_hip_roll_pitch_link"
+                    {
+                        over "left_front_thigh_pitch_link"
+                        {
+                            over "left_knee_pitch_link"
+                            {
+                                over "left_front_shin_pitch_link"
+                                {
+                                    over "left_ankle_roll_pitch_link"
+                                    {
+                                        over "left_foot_roll_link"
+                                        {
+                                            over "left_foot_visual_1"
+                                            {
+                                                bool physics:collisionEnabled = 1
+                                            }
+
+                                            over "foot_sole_collision"
+                                            {
+                                                bool physics:collisionEnabled = 0
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+

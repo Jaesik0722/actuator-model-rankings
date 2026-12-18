@@ -1,0 +1,80 @@
+[
+  {
+    "servo": "xh540",
+    "n_robot_logs": 57,
+    "n_train": 28,
+    "n_test": 29,
+    "n_other": 180,
+    "pd_tuned": {
+      "kp": 73.18131977433913,
+      "kd": 3.360846779211082,
+      "armature": 0.0385101869876029,
+      "coulomb": 0.05786993037123418,
+      "effort": 11.7,
+      "vmax": 4.817,
+      "delay": 0.0
+    },
+    "pd_default": {
+      "kp": 84.0,
+      "kd": 2.0799999999999996,
+      "armature": 0.038,
+      "coulomb": 0.0,
+      "effort": 11.7,
+      "vmax": 4.817,
+      "delay": 0.0
+    },
+    "bam_delay_s": 0.0
+  },
+  {
+    "servo": "xm540",
+    "n_robot_logs": 51,
+    "n_train": 26,
+    "n_test": 25,
+    "n_other": 162,
+    "pd_tuned": {
+      "kp": 86.73555334733457,
+      "kd": 5.082316236967221,
+      "armature": 0.05249364649399502,
+      "coulomb": 0.5518951966289756,
+      "effort": 12.9,
+      "vmax": 3.875,
+      "delay": 0.0
+    },
+    "pd_default": {
+      "kp": 56.0,
+      "kd": 1.3800000000000001,
+      "armature": 0.038,
+      "coulomb": 0.0,
+      "effort": 12.9,
+      "vmax": 3.875,
+      "delay": 0.0
+    },
+    "bam_delay_s": 0.0
+  },
+  {
+    "servo": "xm430",
+    "n_robot_logs": 48,
+    "n_train": 24,
+    "n_test": 24,
+    "n_other": 158,
+    "pd_tuned": {
+      "kp": 27.836237037740204,
+      "kd": 1.0688732264322598,
+      "armature": 0.01570827516255361,
+      "coulomb": 0.31086392974919297,
+      "effort": 4.8,
+      "vmax": 5.969,
+      "delay": 0.0
+    },
+    "pd_default": {
+      "kp": 18.333333333333332,
+      "kd": 0.4666666666666666,
+      "armature": 0.038,
+      "coulomb": 0.0,
+      "effort": 4.8,
+      "vmax": 5.969,
+      "delay": 0.0
+    },
+    "bam_delay_s": 0.0
+  }
+]
