@@ -453,7 +453,12 @@ def per_seed() -> None:
 
 
 if __name__ == "__main__":
-    training()
+    # The training curves need the training logs (Zenodo archive); every other figure and table is
+    # built from the result CSVs in the repository.
+    if (LOGS / "train_v0.7.log").exists() and glob.glob(str(LOGS / "simpat/stage4/simpat-*.log")):
+        training()
+    else:
+        print("training logs not found: skipping the training figure and table")
     servo()
     crosseval()
     sensitivity()

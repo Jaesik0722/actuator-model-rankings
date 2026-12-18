@@ -9,7 +9,7 @@ for r in $RUNS; do
   c=${r%%:*}; s=${r##*:}; name=simpat-$c-s$s
   [ -f logs/simpat/stage4/$name.done ] && continue
   echo "$(date '+%F %T') start $name" >> logs/simpat/stage4/queue.log
-  HEADLESS=1 env -u PYTHONPATH -u AMENT_PREFIX_PATH LD_LIBRARY_PATH= PYTHONPATH=$PWD ~/.local/bin/uv run isaaclab train \
+  HEADLESS=1 env -u PYTHONPATH -u AMENT_PREFIX_PATH LD_LIBRARY_PATH= PYTHONPATH=$PWD uv run isaaclab train \
     --rl_library rsl_rl --external_callback sim2sim.simpat_tasks.register --task ${TASK[$c]} \
     --num_envs 4096 --max_iterations 12000 --seed $s --run_name $name > logs/simpat/stage4/$name.log 2>&1
   rc=$?

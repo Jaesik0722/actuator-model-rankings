@@ -12,7 +12,7 @@ for n in 512 1024 2048 4096 8192; do
     c=${p%%:*}; m=${p##*:}; flag=""; [ $m = nr ] && flag="--no-rand"
     ck=$(ls -d logs/rsl_rl/robinion_velocity/*simpat-$c-s43)/model_11999.pt
     echo "$(date '+%F %T') start $c $m $n" >> $Q
-    HEADLESS=1 env -u PYTHONPATH -u AMENT_PREFIX_PATH LD_LIBRARY_PATH= PYTHONPATH=$PWD ~/.local/bin/uv run python \
+    HEADLESS=1 env -u PYTHONPATH -u AMENT_PREFIX_PATH LD_LIBRARY_PATH= PYTHONPATH=$PWD uv run python \
       sim2sim/simpat_bench.py --task ${TASK[$c]} --checkpoint $ck --num_envs $n $flag \
       --out $OUT > logs/simpat/stage5/bench_r${REP}_${c}_${m}_${n}.log 2>&1
     echo "$(date '+%F %T') end $c $m $n rc=$?" >> $Q
