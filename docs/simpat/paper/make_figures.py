@@ -48,6 +48,19 @@ def rows(path: Path) -> list[dict]:
         return list(csv.DictReader(f))
 
 
+
+def hu(x: float, nd: int = 0) -> str:
+    """Format with round-half-up (Python's format rounds 27.5 to 28 but 0.275 * 100 to 27)."""
+    from decimal import ROUND_HALF_UP, Decimal
+    q = Decimal(1).scaleb(-nd)
+    return str(Decimal(repr(round(float(x), 9))).quantize(q, rounding=ROUND_HALF_UP))
+
+
+def fmtv(fmt: str, x: float) -> str:
+    """``fmt`` is "{:.Nf}"; format ``x`` with N decimals, rounding half up."""
+    return hu(x, int(fmt[3]))
+
+
 def mean_sd(v: list[float]) -> tuple[float, float]:
     v = [x for x in v if x == x]
     if not v:
@@ -89,8 +102,8 @@ def training() -> None:
         for c in CONDS:
             med = [x[0] for x in final[c]]
             p10 = [x[1] for x in final[c]]
-            f.write(f"{NAMES[c]} & " + " & ".join(f"{a:.0f} / {b:.0f}" for a, b in final[c])
-                    + f" & {st.mean(med):.0f} & {min(p10):.0f} \\\\\n")
+            f.write(f"{NAMES[c]} & " + " & ".join(f"{hu(a, 0)} / {hu(b, 0)}" for a, b in final[c])
+                    + f" & {hu(st.mean(med), 0)} & {hu(min(p10), 0)} \\\\\n")
 
 
 # ---------------------------------------------------------------- servo validation table
@@ -106,7 +119,7 @@ def servo() -> None:
                       and x["trajectory"] != "lift_and_drop"]
                 drop = [float(x["mae_deg"]) for x in r if x["servo"] == servo and x["model"] == key
                         and x["trajectory"] == "lift_and_drop"]
-                cells += [f"{st.mean(on):.2f}", f"{st.mean(drop):.1f}"]
+                cells += [f"{hu(st.mean(on), 2)}", f"{hu(st.mean(drop), 1)}"]
             f.write(f"{name} & " + " & ".join(cells) + " \\\\\n")
 
 
@@ -134,7 +147,7 @@ def crosseval() -> None:
         for i in range(m.shape[0]):
             for j in range(m.shape[1]):
                 dark = m[i, j] > 0.6 * m.max()
-                ax.text(j, i, fmt.format(m[i, j]), ha="center", va="center", fontsize=6.5,
+                ax.text(j, i, fmtv(fmt, m[i, j]), ha="center", va="center", fontsize=6.5,
                         color="white" if dark else INK)
         ax.set_xticks(range(len(CONDS)), list(CONDS))
         ax.set_xlabel("Policy (training condition)")
@@ -155,7 +168,7 @@ def crosseval() -> None:
                 f.write("\\midrule\n")
             f.write(f"\\multicolumn{{6}}{{l}}{{\\emph{{{title}}}}} \\\\\n")
             for w, name in zip(worlds, wl):
-                cells = [fmt.format(st.mean(float(x[key]) * scale for x in g[(w, dv, c)])) for c in CONDS]
+                cells = [fmtv(fmt, st.mean(float(x[key]) * scale for x in g[(w, dv, c)])) for c in CONDS]
                 f.write(f"\\quad {name} & " + " & ".join(cells) + " \\\\\n")
 
 
@@ -227,9 +240,9 @@ def throughput() -> None:
             cells = []
             for c, m in (("B", "1"), ("C", "1"), ("D", "1"), ("A", "0"), ("C", "0"), ("D", "0")):
                 v = d[(c, m, n)]
-                cells.append(f"{st.mean(v):.1f} $\\pm$ {st.stdev(v):.1f}")
+                cells.append(f"{hu(st.mean(v), 1)} $\\pm$ {hu(st.stdev(v), 1)}")
             ratio = st.mean(d[("B", "1", n)]) / st.mean(d[("C", "1", n)])
-            f.write(f"{n} & " + " & ".join(cells) + f" & {ratio:.2f} \\\\\n")
+            f.write(f"{n} & " + " & ".join(cells) + f" & {hu(ratio, 2)} \\\\\n")
 
 
 # ---------------------------------------------------------------- terrain
@@ -298,12 +311,12 @@ def terrain() -> None:
     def cell(t, c, what):
         if what == "fall":
             m, s = (100 * v for v in agg(newton, "box", t, c, "fall"))
-            return f"{m:.0f}$\\pm${s:.0f}"
+            return f"{hu(m, 0)}$\\pm${hu(s, 0)}"
         if what == "dist":
             pr = progress(newton, "box", t, c)[0]
             d = agg(newton, "box", t, c, "mean_dist_alive")[0]
-            return f"{d:.2f} ({pr:.2f})" if pr == pr else "--"
-        return f"{100 * agg(newton, 'box', t, c, what)[0]:.0f}"
+            return f"{hu(d, 2)} ({hu(pr, 2)})" if pr == pr else "--"
+        return f"{hu(100 * agg(newton, 'box', t, c, what)[0], 0)}"
 
     blocks = [("fall", "Fall rate [\\%] (mean $\\pm$ s.d.\\ over seeds)"), ("stuck", "Stuck [\\%]"),
               ("success", "Success [\\%]"), ("dist", "Distance of survivors [m] (relative to the same policy on the flat tile)")]
@@ -322,7 +335,7 @@ def terrain() -> None:
                 for c in CONDS:
                     a = 100 * agg(newton, "box", t, c, "fall")[0]
                     b = 100 * agg(mj, "box", t, c, "fall")[0]
-                    cells.append(f"{a:.0f} & {b:.0f}")
+                    cells.append(f"{hu(a, 0)} & {hu(b, 0)}")
                 f.write(f"{TLAB[t]} & ".replace("°", "$^\\circ$") + " & ".join(cells) + " \\\\\n")
 
 
@@ -426,7 +439,7 @@ def checks() -> None:
                 e = st.mean(float(x["err_vx"]) for x in g[(w, kind, 0.5, c)])
                 p8 = g[(w, kind, 0.8, c)]
                 f8 = [100 * float(x["fall_push"]) for x in p8]
-                cells.append(f"{e:.3f} / {st.mean(f8):.0f}$\\pm${st.stdev(f8):.0f}")
+                cells.append(f"{hu(e, 3)} / {hu(st.mean(f8), 0)}$\\pm${hu(st.stdev(f8), 0)}")
             f.write(f"{name} & " + " & ".join(cells) + " \\\\\n")
 
 
@@ -440,7 +453,7 @@ def per_seed() -> None:
         for p in pols:
             cells = []
             for w in "ABCDE":
-                cells.append(f"{float(g[(w, 0.5, p)]['err_vx']):.3f} & {100 * float(g[(w, 0.8, p)]['fall_push']):.0f}")
+                cells.append(f"{hu(float(g[(w, 0.5, p)]['err_vx']), 3)} & {hu(100 * float(g[(w, 0.8, p)]['fall_push']), 0)}")
             f.write(f"{p} & " + " & ".join(cells) + " \\\\\n")
     t = {}
     for x in terrain_rows(LOGS / "simpat/terrain/terrain_final.csv"):
@@ -449,7 +462,7 @@ def per_seed() -> None:
     show = ["bumps_1cm", "bumps_2cm", "bumps_3cm", "up_5deg", "up_10deg", "down_5deg"]
     with open(TAB / "seeds_terrain.tex", "w") as f:
         for p in pols:
-            f.write(f"{p} & " + " & ".join(f"{100 * float(t[(n, p)]['fall']):.0f}" for n in show) + " \\\\\n")
+            f.write(f"{p} & " + " & ".join(f"{hu(100 * float(t[(n, p)]['fall']), 0)}" for n in show) + " \\\\\n")
 
 
 if __name__ == "__main__":
